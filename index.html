@@ -1134,7 +1134,7 @@ hero=function(){
  if(feature>=list.length)feature=0;
  var i=list[feature],d=data[i];
  var dots=list.map(function(_,k){return '<button type=button class=hero-dot'+(k===feature?' on':'')+' data-dot='+k+' aria-label='+(k+1)+'件目></button>'}).join('');
- var jacket=d.image_url?'<div class=sleeve><img class=hero-crown-img src=crown.png alt="" aria-hidden=true><img class=hero-jacket referrerpolicy=no-referrer alt="" src="'+esc(d.image_url)+'"></div>':'';
+ var mainImg=d.cid?'https://pics.dmm.co.jp/digital/video/'+String(d.cid).toLowerCase()+'/'+String(d.cid).toLowerCase()+'jp-1.jpg':d.image_url;var jacket=(mainImg||d.image_url)?'<div class=sleeve><img class=hero-crown-img src=crown.png alt="" aria-hidden=true><img class=hero-jacket referrerpolicy=no-referrer alt="" src="'+esc(mainImg)+'" onerror="this.onerror=null;this.src=\''+esc(d.image_url||'')+'\'"></div>':'';
  $('hero').innerHTML=art(i,'sky')+'<div class=hero-speech><small>ゼロマルのおすすめ　今週の3本　'+(feature+1)+' / '+list.length+'</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+i+'">▶ サンプルを見る</button></div></div>'+jacket+'<button id=prev aria-label="前の作品">←</button><button id=next aria-label="次の作品">→</button><div class=hero-dots>'+dots+'</div>';
  $('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=zeromaru-found.png alt=ゼロマル loading=eager decoding=async><img class=zero-maru-name-img src=zeromaru-name.png alt=ゼロマル>');
  positionCover();
@@ -1240,14 +1240,18 @@ sug.addEventListener('click',function(e){
  $('q').value=parts.join(' ');limit=24;draw();showSuggest();
 });
 $('q').addEventListener('input',showSuggest);
-// サムネイル補完経路: image_url → pics.dmm.co.jp digital/video の pl
+// サムネイル補完経路: メイン画像 jp-1 → image_url（パッケージ pl）
 // → mono/movie/adult の pl → digital/video の ps の順に試す。
+// pl は表裏一体（半分半分）なので、メイン画像がある作品はそちらを出す。
 // どれも無い・リンク切れの作品は、品番・タイトル入りの代替表示で崩れない形にする。
 function imageCandidates(d){
  var out=[],seen={};
  function add(u){if(u&&!seen[u]){seen[u]=1;out.push(u)}}
- add(d&&d.image_url);
  var cid=d&&d.cid?String(d.cid).toLowerCase():'';
+ if(/^[a-z0-9][a-z0-9_+-]*$/.test(cid)){
+  add('https://pics.dmm.co.jp/digital/video/'+cid+'/'+cid+'jp-1.jpg');
+ }
+ add(d&&d.image_url);
  if(/^[a-z0-9][a-z0-9_+-]*$/.test(cid)){
   add('https://pics.dmm.co.jp/digital/video/'+cid+'/'+cid+'pl.jpg');
   add('https://pics.dmm.co.jp/mono/movie/adult/'+cid+'/'+cid+'pl.jpg');
