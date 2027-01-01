@@ -39,6 +39,27 @@ footer a{font-size:13px;padding:6px 10px}footer{line-height:2.5}
  dialog#age button{min-height:52px;width:100%;margin:6px 0;font-size:16px}
  footer{padding-bottom:env(safe-area-inset-bottom)}
 }
+
+/* smartphone layout fix 2027-01-01 */
+@media(max-width:750px){
+ header{position:static;padding:14px 0 8px}
+ nav#filters{flex-wrap:wrap;overflow:visible;gap:8px;margin:14px 0}
+ #searchbox{order:-1;flex:1 1 100%;display:flex}
+ #searchbox #q{flex:1;width:100%;margin:0}
+ #searchbox .meta,#searchbox label{display:none}
+ #tabs{display:flex;gap:8px;flex:1 1 100%}
+ #tabs button{flex:1}
+ #reset{flex:1 1 100%}
+ #genre,#sort{flex:1 1 40%;min-width:0}
+ #hero{display:block;padding:18px 16px 118px;min-height:0}
+ #hero .hero-speech{margin-left:104px}
+ #hero h1{font-size:19px;line-height:1.5;display:block;-webkit-line-clamp:unset}
+ #hero p{font-size:12px;margin:8px 0 12px}
+ #hero .zero-maru{width:96px;left:10px;bottom:8px}
+ #hero .zero-maru-name{width:96px;left:10px;bottom:104px;font-size:19px}
+ #hero #next{width:42px;height:42px;right:12px;bottom:12px}
+ .line{flex-wrap:wrap}
+}
 </style>
 <header><strong>ZERO-LOG</strong><small class="catch" style="font-size:13px;letter-spacing:.04em">打った瞬間に見つかる。打った言葉は、どこにも残らない。</small><input id="q" type="search" placeholder="作品名・品番・名前・タグ（-語で除外）" aria-label="作品検索"><span class="meta">18+　広告を含みます</span><label><input type="checkbox" id="pics" checked> 商品画像を表示（外部通信）</label></header>
 <dialog id="age"><h2>ZERO-LOG</h2><p>打った瞬間に見つかる。打った言葉は、どこにも残らない。<br>18歳以上ですか？成人向け作品の広告を含みます。</p><button id="enter" class="gold">はい、18歳以上です</button> <button id="leave">いいえ</button></dialog><main hidden><section id="hero"></section><nav id="filters" aria-label="ジャンル"></nav><div class="line"><h2>作品一覧</h2><span id="count" aria-live="polite"></span></div><div id="grid"></div></main>
