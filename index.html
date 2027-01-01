@@ -1569,11 +1569,18 @@ var pendingInitialQuery=initialSearchQuery();
 var initialQueryApplied=false;
 function applyInitialQuery(){
  if(!data.length||initialQueryApplied||!pendingInitialQuery||!zeroRecords)return;
- initialQueryApplied=true;
  var hit=data.find(function(d){
   return isVisible(d)&&d.cid&&canon(d.cid)===canon(pendingInitialQuery);
  });
- if(hit)tab=hit._old?'old':'new';
+ if(hit){
+  tab=hit._old?'old':'new';
+  $('q').value='';$('genre').value='';limit=24;updateTabs();
+  if(!entered)return;
+  initialQueryApplied=true;hero();draw();
+  var b=document.createElement('button');b.dataset.id=data.indexOf(hit);b.hidden=true;document.body.appendChild(b);b.click();b.remove();
+  return;
+ }
+ initialQueryApplied=true;
  $('q').value=pendingInitialQuery;
  $('genre').value='';limit=24;
  updateTabs();
