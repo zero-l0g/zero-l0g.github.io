@@ -1082,7 +1082,7 @@ draw=function(anchor){
   var conds=PrrleSearch.parseQuery(q);
   var res=PrrleSearch.search(searchIndex,conds,{});
   idx=res.map(function(r){return r.entry.r._i})
-   .filter(function(i){return data[i]&&inTab(data[i])&&genreOk(i)});
+   .filter(function(i){return data[i]&&inTab(data[i])&&genreOk(i)&&(!window.__exactSuggest||exactSuggestOk(data[i]))});
   if($('sort').selectedIndex===1)idx.reverse();
  }else{
   idx=data.map(function(d,i){return i}).filter(function(i){return inTab(data[i])&&genreOk(i)});
@@ -1236,20 +1236,59 @@ updateTabs();
 var sug=document.createElement('div');
 sug.id='suggest';sug.style.cssText='display:flex;gap:8px;flex-wrap:wrap;width:91%;max-width:1540px;margin:0 auto';
 $('tab-note').after(sug);
+// 候補チップは完全一致の選択。部分一致のままでは『つぼみ 3』を選んでも
+// 『望月つぼみ』等を含む14件のままになるため、選択時は完全一致で絞る。
+window.__exactSuggest=null;
+function exactFieldValues(d,type){
+ if(type==='cast'){var c=d.actress||d.cast||d.performers||d.actors||'';return Array.isArray(c)?c:String(c).split(/[,、]/)}
+ if(type==='tag')return (d.genres||'').split(',');
+ if(type==='label')return [d.label||''];
+ if(type==='series')return [d.series||''];
+ if(type==='id')return [d.cid||''];
+ if(type==='year')return [(d.year||(d.date?d.date.slice(0,4):''))+'年'];
+ return [d.title||''];
+}
+function exactSuggestOk(d){
+ var s=window.__exactSuggest;if(!s)return true;
+ var target=s.type==='id'?PrrleSearch.idCanon(s.raw):PrrleSearch.normalize(s.raw);
+ return exactFieldValues(d,s.type).some(function(v){
+  v=String(v||'').trim();if(!v)return false;
+  return (s.type==='id'?PrrleSearch.idCanon(v):PrrleSearch.normalize(v))===target;
+ });
+}
+function suggestCount(s){
+ // 件数は現在のタブ＋ジャンル条件で数え、クリック後の表示件数と一致させる
+ var g=$('genre').value;
+ return data.filter(function(d){
+  return inTab(d)&&(!g||(d.genres||'').split(',').includes(g))&&
+   exactFieldValues(d,s.type).some(function(v){
+    v=String(v||'').trim();if(!v)return false;
+    return (s.type==='id'?PrrleSearch.idCanon(v):PrrleSearch.normalize(v))===
+     (s.type==='id'?PrrleSearch.idCanon(s.raw):PrrleSearch.normalize(s.raw));
+   });
+ }).length;
+}
 function showSuggest(){
  var q=$('q').value.trim();
  if(!q||!searchIndex||!window.PrrleSearch){sug.innerHTML='';return}
  var last=q.split(/\s+/).pop();
- var items=PrrleSearch.suggest(searchIndex,last,8);
+ var items=PrrleSearch.suggest(searchIndex,last,8)
+  .map(function(s){return {type:s.type,raw:s.raw,count:suggestCount(s)}})
+  .filter(function(s){return s.count>0});
  sug.innerHTML=items.map(function(s){
-  return '<button type="button" data-sug="'+esc(s.raw)+'">'+esc(s.raw)+' <small>'+s.count+'</small></button>'}).join('');
+  var on=window.__exactSuggest&&window.__exactSuggest.type===s.type&&window.__exactSuggest.raw===s.raw;
+  return '<button type="button" data-sug="'+esc(s.raw)+'" data-sug-type="'+esc(s.type)+'"'+(on?' class="on" aria-pressed="true"':'')+'>'+esc(s.raw)+' <small>'+s.count+'</small></button>'}).join('');
 }
 sug.addEventListener('click',function(e){
  var b=e.target.closest('[data-sug]');if(!b)return;
  var parts=$('q').value.trim().split(/\s+/);parts[parts.length-1]=b.dataset.sug;
- $('q').value=parts.join(' ');limit=24;draw();showSuggest();
+ $('q').value=parts.join(' ');
+ window.__exactSuggest={type:b.dataset.sugType||'cast',raw:b.dataset.sug};
+ limit=24;draw();showSuggest();
 });
-$('q').addEventListener('input',showSuggest);
+$('q').addEventListener('input',function(){window.__exactSuggest=null;showSuggest()});
+$('reset').addEventListener('click',function(){window.__exactSuggest=null});
+tabBar.addEventListener('click',function(){window.__exactSuggest=null});
 // サムネイル補完経路: メイン画像 jp-1 → image_url（パッケージ pl）
 // → mono/movie/adult の pl → digital/video の ps の順に試す。
 // pl は表裏一体（半分半分）なので、メイン画像がある作品はそちらを出す。
