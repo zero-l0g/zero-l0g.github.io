@@ -1696,6 +1696,11 @@ function xShareUrl(d){
  // ハッシュタグ: #ZERO_LOG #サンプル動画 ＋出演者名（先頭2名まで、空白・記号除去）
  var tags=['ZERO_LOG','サンプル動画'];
  var cast=d&&(d.actress||d.cast||d.performers||d.actors)||'';
+ if(!cast||(Array.isArray(cast)&&!cast.length)){
+  var parts=String((d&&d.title)||'').trim().split(/\s+/);
+  var last=parts.length>1?parts[parts.length-1]:'';
+  if(last&&/^[ぁ-んァ-ヶ一-龠々ー]{2,8}$/.test(last))cast=last;
+ }
  (Array.isArray(cast)?cast:String(cast).split(/[,、]/)).forEach(function(name){
   if(tags.length>=4)return;
   var tag=String(name).replace(/[（(].*?[）)]/g,'').replace(/[^\p{L}\p{N}_]/gu,'');
