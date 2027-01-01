@@ -1684,7 +1684,8 @@ function xShareUrl(d){
  if(chars.length>160)title=chars.slice(0,159).join('')+'…';
  var text=title+'｜ZERO-LOG';
  return 'https://twitter.com/intent/tweet?text='+encodeURIComponent(text)
-  +'&url='+encodeURIComponent(zeroLogShareUrl(d));
+  +'&url='+encodeURIComponent(zeroLogShareUrl(d))
+  +'&hashtags='+encodeURIComponent('ZERO_LOG,サンプル動画');
 }
 // 共有URL（?q=品番）で開いたら、その品番で検索した状態にする。
 // パネルはiframe内なので、親ページのURLも読む。
