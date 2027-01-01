@@ -60,6 +60,22 @@ footer a{font-size:13px;padding:6px 10px}footer{line-height:2.5}
  #hero #next{width:42px;height:42px;right:12px;bottom:12px}
  .line{flex-wrap:wrap}
 }
+
+/* hero banner 2027-01-01 */
+#hero .hero-jacket{position:absolute;right:84px;top:50%;transform:translateY(-50%);height:78%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid #ffffff55;z-index:1}
+#hero #prev{position:absolute;left:16px;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border-radius:50%;padding:0}
+#hero #next{top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;padding:0}
+#hero .hero-dots{position:absolute;right:24px;bottom:16px;display:flex;gap:8px;z-index:3;margin:0}
+#hero .hero-dot{width:12px;height:12px;border-radius:50%;padding:0;background:transparent;border:2px solid #e8c37a}
+#hero .hero-dot.on{background:#e8c37a}
+#hero .hero-speech{max-width:min(620px,52%)}
+@media(max-width:750px){
+ #hero .hero-jacket{right:12px;top:14px;transform:none;height:118px}
+ #hero #prev{display:none}
+ #hero #next{top:auto;transform:none}
+ #hero .hero-speech{max-width:62%}
+ #hero .hero-dots{right:16px;bottom:12px}
+}
 </style>
 <header><strong>ZERO-LOG</strong><small class="catch" style="font-size:13px;letter-spacing:.04em">打った瞬間に見つかる。打った言葉は、どこにも残らない。</small><input id="q" type="search" placeholder="作品名・品番・名前・タグ（-語で除外）" aria-label="作品検索"><span class="meta">18+　広告を含みます</span><label><input type="checkbox" id="pics" checked> 商品画像を表示（外部通信）</label></header>
 <dialog id="age"><h2>ZERO-LOG</h2><p>打った瞬間に見つかる。打った言葉は、どこにも残らない。<br>18歳以上ですか？成人向け作品の広告を含みます。</p><button id="enter" class="gold">はい、18歳以上です</button> <button id="leave">いいえ</button></dialog><main hidden><section id="hero"></section><nav id="filters" aria-label="ジャンル"></nav><div class="line"><h2>作品一覧</h2><span id="count" aria-live="polite"></span></div><div id="grid"></div></main>
@@ -1016,9 +1032,13 @@ hero=function(){
  if(!list.length){$('hero').innerHTML='<small>注目の作品</small><h1>読み込み中です</h1>';return}
  if(feature>=list.length)feature=0;
  var i=list[feature],d=data[i];
- $('hero').innerHTML=art(i,'sky')+'<div class=hero-speech><small>注目の作品　 /　0'+(feature+1)+'　—　0'+list.length+'</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+i+'">作品を見る　›</button></div></div><button id=\"next\" aria-label="次の作品">→</button>';
+ var dots=list.map(function(_,k){return '<button type=button class=hero-dot'+(k===feature?' on':'')+' data-dot='+k+' aria-label='+(k+1)+'件目></button>'}).join('');
+ var jacket=d.image_url?'<img class=hero-jacket referrerpolicy=no-referrer alt="" src="'+esc(d.image_url)+'">':'';
+ $('hero').innerHTML=art(i,'sky')+'<div class=hero-speech><small>ゼロマルのおすすめ　今週の3本　'+(feature+1)+' / '+list.length+'</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+i+'">▶ サンプルを見る</button></div></div>'+jacket+'<button id=prev aria-label="前の作品">←</button><button id=next aria-label="次の作品">→</button><div class=hero-dots>'+dots+'</div>';
  $('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=zeromaru.svg alt=ゼロマル loading=eager decoding=async><div class=zero-maru-name aria-hidden=true>ゼロマル</div>');
  $('next').onclick=function(){feature=(feature+1)%list.length;hero()};
+ $('prev').onclick=function(){feature=(feature+list.length-1)%list.length;hero()};
+ $('hero').querySelectorAll('[data-dot]').forEach(function(b){b.onclick=function(){feature=+b.dataset.dot;hero()}});
 };
 // タブ（旧作／新着）。新着タブは固定配置で、サンプル準備待ちの案内を出す。
 // 配置（2026-12-31本人の赤丸指示）: 旧作/新着タブは「すべてに戻す」の右の空きへ、
