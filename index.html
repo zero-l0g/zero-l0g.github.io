@@ -163,7 +163,7 @@ function cover(i,id){return '<span class="cover">'+art(i,id)+($('pics').checked?
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true)
 function draw(anchor){
 let terms=$('q').value.trim().split(/\s+/).map(norm),g=$('genre').value
-let a=data.map((d,i)=>i).filter(i=>{let d=data[i];return (!g||d.genres.split(',').includes(g))&&terms.every(t=>norm([d.title,d.cid,d.label,d.series,d.genres].join(' ')).includes(t))})
+let a=data.map((d,i)=>i).filter(i=>{let d=data[i];return (!g||d.genres.split(',').includes(g))&&terms.every(t=>norm([d.title,d.cid,d.label,d.series,d.genres,d.actress||d.cast||''].join(' ')).includes(t))})
 if($('sort').selectedIndex===1)a.reverse()
 if($('sort').selectedIndex===2)a.sort((i,j)=>data[i].title.localeCompare(data[j].title,'ja'))
 if(anchor)limit=Math.max(limit,a.findIndex(i=>data[i].cid===anchor)+8);$('count').textContent=a.length+' 件';$('more').hidden=a.length<=limit
@@ -272,13 +272,14 @@ const t = normalize(s);
 return /^[a-z][a-z0-9]*[0-9]$/.test(t) && /[0-9]/.test(t) && t.length >= 4;
 }
 
-const TYPE_LABEL = { id: '作品ID', tag: 'タグ・名前', label: 'レーベル', series: 'シリーズ', title: '作品名', year: '年', minutes: '収録時間'};
-const TYPE_PRIORITY = { id: 0, tag: 1, label: 2, series: 3, title: 4, year: 5, minutes: 6};
+const TYPE_LABEL = { id: '作品ID', cast: '出演者', tag: 'タグ・名前', label: 'レーベル', series: 'シリーズ', title: '作品名', year: '年', minutes: '収録時間'};
+const TYPE_PRIORITY = { id: 0, cast: 1, tag: 2, label: 3, series: 4, title: 5, year: 6, minutes: 7};
 
 // フィールド別重み付け: [完全, 前方, 部分]
 // 作品ID完全一致(100) > タグ・名前/レーベル(50) > シリーズ(45) > 作品名前方(30) > 作品名部分(15) > ジャンル相当のタグ部分(35)・年(10)
 const FIELD_WEIGHTS = {
   id: [100, 80, 60],
+  cast: [50, 45, 35],
   tag: [50, 45, 35],
   label: [50, 45, 35],
   series: [45, 40, 30],
@@ -387,6 +388,7 @@ const derivedMinutes = r.minutes ? null : deriveMinutes(r);
 return {
 r,
 titleN: normalize(r.title),
+cast: (Array.isArray(r.cast || r.actress) ? (r.cast || r.actress) : String(r.cast || r.actress || '').split(/[,、]/)).map((t) => String(t).trim()).filter(Boolean).map((t) => ({ raw: t, n: normalize(t)})),
 tags: (r.tags || []).map((t) => ({ raw: t, n: normalize(t)})),
 labelN: normalize(r.label), labelRaw: r.label || '',
 seriesN: normalize(r.series), seriesRaw: r.series || '',
@@ -411,6 +413,7 @@ if (cur) cur.count++;
 else dict.set(k, { type, raw, n, count: 1});
 };
 entries.forEach((e) => {
+e.cast.forEach((t) => add('cast', t.raw));
 e.tags.forEach((t) => add('tag', t.raw));
 if (e.labelRaw && e.labelRaw!== '----') add('label', e.labelRaw);
 if (e.seriesRaw) add('series', e.seriesRaw);
@@ -420,12 +423,14 @@ if (e.year) add('year', e.year + '年');
 return { works, entries, dict: Array.from(dict.values())};
 }
 
-// 一致種別: 0完全 1前方 2部分 -1不一致。1文字は前方一致のみ。
+// 一致種別: 0完全 1前方 2部分 -1不一致。1文字でも部分一致させる
+// （「瀬」で「瀬戸」を含む作品が出る。打った瞬間に見つかる原則）。
+// 品番（id）だけは1文字部分一致がノイズになるため前方一致のみ（呼び出し側で制限）。
 function matchKind(termN, fieldN) {
 if (!termN ||!fieldN) return -1;
 if (fieldN === termN) return 0;
 if (fieldN.startsWith(termN)) return 1;
-if (termN.length >= 2 && fieldN.includes(termN)) return 2;
+if (fieldN.includes(termN)) return 2;
 return -1;
 }
 
@@ -500,6 +505,7 @@ if (k >= 0 && (kind < 0 || k < kind)) kind = k;
 if (kind >= 0) hits.push({ type, raw, kind});
 };
 e.ids.forEach((x) => check('id', x.raw, x.canon, true));
+e.cast.forEach((t) => check('cast', t.raw, t.n, false));
 e.tags.forEach((t) => check('tag', t.raw, t.n, false));
 if (e.labelRaw) check('label', e.labelRaw, e.labelN, false);
 if (e.seriesRaw) check('series', e.seriesRaw, e.seriesN, false);
@@ -1015,7 +1021,7 @@ var canon=function(s){return window.PrrleSearch?PrrleSearch.idCanon(s||''):Strin
 function toRecord(d,i){
  return {id:d.article_id||d.cid,url:d.article_url||'',posted:d.date||'',title:d.title,category:'作品紹介',
   cid:d.cid,tags:(d.genres?d.genres.split(','):[]).filter(Boolean),year:d.year||(d.date?d.date.slice(0,4):''),
-  label:d.label||'',series:d.series||'',minutes:d.minutes||'',idsFromVideo:d.cid?[d.cid]:[],offerIDs:d.cid?[d.cid]:[],_i:i};
+  label:d.label||'',series:d.series||'',actress:d.actress||d.cast||'',minutes:d.minutes||'',idsFromVideo:d.cid?[d.cid]:[],offerIDs:d.cid?[d.cid]:[],_i:i};
 }
 function rebuildIndex(){
  if(!window.PrrleSearch)return;
@@ -1687,9 +1693,17 @@ function xShareUrl(d){
  var chars=Array.from(title);
  if(chars.length>160)title=chars.slice(0,159).join('')+'…';
  var text=title+'｜ZERO-LOG';
+ // ハッシュタグ: #ZERO_LOG #サンプル動画 ＋出演者名（先頭2名まで、空白・記号除去）
+ var tags=['ZERO_LOG','サンプル動画'];
+ var cast=d&&(d.actress||d.cast||d.performers||d.actors)||'';
+ (Array.isArray(cast)?cast:String(cast).split(/[,、]/)).forEach(function(name){
+  if(tags.length>=4)return;
+  var tag=String(name).replace(/[（(].*?[）)]/g,'').replace(/[^\p{L}\p{N}_]/gu,'');
+  if(tag&&tag.length<=20&&tags.indexOf(tag)<0)tags.push(tag);
+ });
  return 'https://twitter.com/intent/tweet?text='+encodeURIComponent(text)
   +'&url='+encodeURIComponent(zeroLogShareUrl(d))
-  +'&hashtags='+encodeURIComponent('ZERO_LOG,サンプル動画');
+  +'&hashtags='+encodeURIComponent(tags.join(','));
 }
 // 共有URL（?q=品番）で開いたら、その品番で検索した状態にする。
 // パネルはiframe内なので、親ページのURLも読む。
