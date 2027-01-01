@@ -1096,7 +1096,7 @@ draw=function(anchor){
 // ヒーローも現在のタブの先頭3件から出す
 var baseHero=hero;
 
-var customHero={}, phoneHero=matchMedia('(max-width:750px)');
+var customHero={}, heroReady=false, phoneHero=matchMedia('(max-width:750px)');
 function positionCover(){
  const el=$('hero').querySelector('.sleeve');if(!el)return;
  const opt=customHero[phoneHero.matches?'mobile':'pc']||{};
@@ -1127,8 +1127,9 @@ function applyTop(config,slot){
  customHero=config||{};if(Number.isInteger(slot))feature=slot;
  if(entered)hero();
 }
-fetch('./hero.json',{cache:'no-store',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(c=>applyTop(c)).catch(()=>{});
+fetch('./hero.json',{cache:'no-store',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(c=>{heroReady=true;applyTop(c)}).catch(()=>{heroReady=true;if(entered)hero()});
 hero=function(){
+ if(!heroReady){$('hero').innerHTML='<div class=hero-speech><small>ゼロマルのおすすめ　今週の3本</small><h1>読み込み中です</h1></div>';return}
  var list=data.map(function(d,i){return i}).filter(function(i){return inTab(data[i])});var wk=Math.floor(Date.now()/604800000),off=list.length?(wk*3)%list.length:0;
  var pool=list.slice(off).concat(list.slice(0,off));
  var slots=[-1,-1,-1];
