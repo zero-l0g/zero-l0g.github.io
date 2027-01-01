@@ -1012,7 +1012,7 @@ draw=function(anchor){
 // ヒーローも現在のタブの先頭3件から出す
 var baseHero=hero;
 hero=function(){
- var list=data.map(function(d,i){return i}).filter(function(i){return inTab(data[i])}).slice(0,3);
+ var list=data.map(function(d,i){return i}).filter(function(i){return inTab(data[i])});var wk=Math.floor(Date.now()/604800000);var off=list.length?(wk*3)%list.length:0;list=list.slice(off,off+3).concat(list.slice(0,Math.max(0,off+3-list.length)));
  if(!list.length){$('hero').innerHTML='<small>注目の作品</small><h1>読み込み中です</h1>';return}
  if(feature>=list.length)feature=0;
  var i=list[feature],d=data[i];
