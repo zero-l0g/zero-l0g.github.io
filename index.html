@@ -1664,6 +1664,7 @@ function initialSearchQuery(){
  return '';
 }
 var pendingInitialQuery=initialSearchQuery();
+try{var _u=new URL(window.location.href);if(_u.searchParams.has('q')){_u.searchParams.delete('q');history.replaceState(null,'',_u.pathname+(_u.search?_u.search:'')+_u.hash)}}catch(e){}
 var initialQueryApplied=false;
 function applyInitialQuery(){
  if(!data.length||initialQueryApplied||!pendingInitialQuery||!zeroRecords)return;
