@@ -9,12 +9,12 @@
     "scale": 100
   },
   "mobile": {
-    "x": 0,
-    "y": -3,
-    "width": 38,
-    "angle": 38,
-    "left": -1,
-    "down": 24,
+    "x": -3,
+    "y": 2,
+    "width": 36,
+    "angle": 32,
+    "left": 0,
+    "down": 0,
     "scale": 100
   },
   "picks": [
