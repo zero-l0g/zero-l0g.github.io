@@ -89,6 +89,16 @@ footer a{font-size:13px;padding:6px 10px}footer{line-height:2.5}
  #hero .hero-jacket{height:96px;right:10px;top:12px}
  #hero .gold{min-height:40px;padding:8px 14px;font-size:13px}
 }
+
+/* hero rich 2027-01-01 */
+#hero{background:radial-gradient(900px 420px at 72% 20%,#5b3a8a55,transparent 60%),linear-gradient(120deg,#17102b,#241243 55%,#120c22)}
+#hero .hero-speech small{color:#e8c37a;letter-spacing:.14em;font-weight:700}
+#hero h1{font-size:clamp(30px,3.4vw,46px);line-height:1.35;text-shadow:0 4px 24px #0009}
+#hero p{color:#cfc6e8}
+#hero .gold{box-shadow:0 8px 28px #e8c37a44;font-weight:700}
+#hero .hero-jacket{height:96%;right:72px;box-shadow:0 18px 50px #000a}
+#hero .zero-maru{filter:drop-shadow(0 14px 28px #000a)}
+@media(max-width:750px){#hero h1{font-size:16px}}
 </style>
 <header><strong>ZERO-LOG</strong><small class="catch" style="font-size:13px;letter-spacing:.04em">打った瞬間に見つかる。打った言葉は、どこにも残らない。</small><input id="q" type="search" placeholder="作品名・品番・名前・タグ（-語で除外）" aria-label="作品検索"><span class="meta">18+　広告を含みます</span><label><input type="checkbox" id="pics" checked> 商品画像を表示（外部通信）</label></header>
 <dialog id="age"><h2>ZERO-LOG</h2><p>打った瞬間に見つかる。打った言葉は、どこにも残らない。<br>18歳以上ですか？成人向け作品の広告を含みます。</p><button id="enter" class="gold">はい、18歳以上です</button> <button id="leave">いいえ</button></dialog><main hidden><section id="hero"></section><nav id="filters" aria-label="ジャンル"></nav><div class="line"><h2>作品一覧</h2><span id="count" aria-live="polite"></span></div><div id="grid"></div></main>
