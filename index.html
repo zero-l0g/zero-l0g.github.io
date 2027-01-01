@@ -14,6 +14,31 @@ footer a{font-size:13px;padding:6px 10px}footer{line-height:2.5}
 #hero .hero-speech{position:relative;z-index:1;margin-left:min(380px,30%)}
 #hero .hero-speech small,#hero .hero-speech h1,#hero .hero-speech p,#hero .hero-speech>div{margin-left:0}
 @media(max-width:750px){#hero .hero-speech{margin-left:0}#hero .zero-maru-name{margin:0;left:2%;top:auto;bottom:148px;width:145px;font-size:26px}}
+
+/* smartphone polish 2027-01-01 */
+@media(max-width:750px){
+ header{position:sticky;top:0;z-index:50;background:#0e1016f2;backdrop-filter:blur(8px);padding:10px 0 12px;width:100%;padding-left:4.5%;padding-right:4.5%}
+ header strong{font-size:22px}
+ header .catch{display:none}
+ header label,header .meta{font-size:11px}
+ #q{order:5;width:100%;font-size:16px;padding:13px 18px;min-height:48px}
+ main,footer{width:93%}
+ #hero{min-height:0;padding:18px 16px 132px}
+ #hero h1{font-size:21px}
+ #hero p{font-size:13px}
+ #hero .zero-maru{width:118px}
+ #hero .zero-maru-name{width:118px;bottom:120px;font-size:22px}
+ #hero #next{width:48px;height:48px;padding:0}
+ nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav button,nav select{min-height:44px;white-space:nowrap;font-size:14px;padding:10px 14px}
+ #grid{gap:18px 10px}
+ .card{min-height:44px}
+ #more{width:100%;min-height:52px;font-size:16px}
+ dialog#age{width:calc(100vw - 32px)}
+ dialog#age button{min-height:52px;width:100%;margin:6px 0;font-size:16px}
+ footer{padding-bottom:env(safe-area-inset-bottom)}
+}
 </style>
 <header><strong>ZERO-LOG</strong><small class="catch" style="font-size:13px;letter-spacing:.04em">打った瞬間に見つかる。打った言葉は、どこにも残らない。</small><input id="q" type="search" placeholder="作品名・品番・名前・タグ（-語で除外）" aria-label="作品検索"><span class="meta">18+　広告を含みます</span><label><input type="checkbox" id="pics" checked> 商品画像を表示（外部通信）</label></header>
 <dialog id="age"><h2>ZERO-LOG</h2><p>打った瞬間に見つかる。打った言葉は、どこにも残らない。<br>18歳以上ですか？成人向け作品の広告を含みます。</p><button id="enter" class="gold">はい、18歳以上です</button> <button id="leave">いいえ</button></dialog><main hidden><section id="hero"></section><nav id="filters" aria-label="ジャンル"></nav><div class="line"><h2>作品一覧</h2><span id="count" aria-live="polite"></span></div><div id="grid"></div></main>
