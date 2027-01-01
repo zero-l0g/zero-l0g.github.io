@@ -1,0 +1,25 @@
+{
+  "pc": {
+    "x": -6,
+    "y": 24,
+    "width": 92,
+    "angle": 38,
+    "left": 0,
+    "down": 0,
+    "scale": 100
+  },
+  "mobile": {
+    "x": -7,
+    "y": 7,
+    "width": 38,
+    "angle": 38,
+    "left": 0,
+    "down": 0,
+    "scale": 100
+  },
+  "picks": [
+    "",
+    "",
+    ""
+  ]
+}

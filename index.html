@@ -133,6 +133,11 @@ footer a{font-size:13px;padding:6px 10px}footer{line-height:2.5}
  #hero .hero-crown-img{right:2px;top:2px;width:56px}
  #hero .zero-maru-name-img{display:none}
 }
+
+#hero .sleeve{position:absolute;top:50%;right:calc(96px + 9%);height:84%;aspect-ratio:3/4;transform:translate(var(--dx,0px),calc(-50% + var(--dy,0px))) scale(var(--zoom,1));z-index:2;pointer-events:none}
+#hero .sleeve .hero-jacket{position:static;display:block;width:100%;height:100%;box-sizing:border-box;transform:none;object-fit:cover}
+#hero .sleeve .hero-crown-img{display:block;position:absolute;right:0;top:0;max-width:none;height:auto;width:var(--cw,92px);transform:translate(calc(50% + var(--cx,-6px)),calc(-50% + var(--cy,6px))) rotate(var(--ca,38deg));transform-origin:center}
+@media(max-width:750px){#hero .sleeve{height:96px;top:18px;right:17px;transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--zoom,1))}#hero .sleeve .hero-crown-img{width:var(--cw,38px)}}
 </style>
 <header><strong>ZERO-LOG</strong><small class="catch" style="font-size:13px;letter-spacing:.04em">打った瞬間に見つかる。打った言葉は、どこにも残らない。</small><input id="q" type="search" placeholder="作品名・品番・名前・タグ（-語で除外）" aria-label="作品検索"><span class="meta">18+　広告を含みます</span><label><input type="checkbox" id="pics" checked> 商品画像を表示（外部通信）</label></header>
 <dialog id="age"><h2>ZERO-LOG</h2><p>打った瞬間に見つかる。打った言葉は、どこにも残らない。<br>18歳以上ですか？成人向け作品の広告を含みます。</p><button id="enter" class="gold">はい、18歳以上です</button> <button id="leave">いいえ</button></dialog><main hidden><section id="hero"></section><nav id="filters" aria-label="ジャンル"></nav><div class="line"><h2>作品一覧</h2><span id="count" aria-live="polite"></span></div><div id="grid"></div></main>
@@ -1084,15 +1089,37 @@ draw=function(anchor){
 };
 // ヒーローも現在のタブの先頭3件から出す
 var baseHero=hero;
+
+var customHero={}, phoneHero=matchMedia('(max-width:750px)');
+function positionCover(){
+ const el=$('hero').querySelector('.sleeve');if(!el)return;
+ const opt=customHero[phoneHero.matches?'mobile':'pc']||{};
+ for(const [key,prop] of Object.entries({x:'cx',y:'cy',width:'cw',angle:'ca',left:'dx',down:'dy',scale:'zoom'})){
+  if(Number.isFinite(opt[key]))el.style.setProperty('--'+prop,key==='scale'?String(opt[key]/100):opt[key]+(key==='angle'?'deg':'px'));
+ }
+}
+phoneHero.addEventListener('change',positionCover);
+function applyTop(config,slot){
+ customHero=config||{};if(Number.isInteger(slot))feature=slot;
+ if(entered)hero();
+}
+fetch('./hero.json',{cache:'no-store',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(c=>applyTop(c)).catch(()=>{});
 hero=function(){
- var list=data.map(function(d,i){return i}).filter(function(i){return inTab(data[i])});var wk=Math.floor(Date.now()/604800000);var off=list.length?(wk*3)%list.length:0;list=list.slice(off,off+3).concat(list.slice(0,Math.max(0,off+3-list.length)));
+ var list=data.map(function(d,i){return i}).filter(function(i){return inTab(data[i])});var wk=Math.floor(Date.now()/604800000),off=list.length?(wk*3)%list.length:0;
+ var pool=list.slice(off).concat(list.slice(0,off));
+ var slots=[-1,-1,-1];
+ if(tab==='old'&&Array.isArray(customHero.picks))customHero.picks.slice(0,3).forEach(function(cid,k){
+  var j=cid?pool.findIndex(i=>data[i].cid===cid):-1;if(j>=0)slots[k]=pool.splice(j,1)[0];
+ });
+ list=slots.map(i=>i<0?pool.shift():i).filter(Number.isInteger);
  if(!list.length){$('hero').innerHTML='<small>注目の作品</small><h1>読み込み中です</h1>';return}
  if(feature>=list.length)feature=0;
  var i=list[feature],d=data[i];
  var dots=list.map(function(_,k){return '<button type=button class=hero-dot'+(k===feature?' on':'')+' data-dot='+k+' aria-label='+(k+1)+'件目></button>'}).join('');
- var jacket=d.image_url?'<img class=hero-crown-img src=crown.png alt="" aria-hidden=true><img class=hero-jacket referrerpolicy=no-referrer alt="" src="'+esc(d.image_url)+'">':'';
+ var jacket=d.image_url?'<div class=sleeve><img class=hero-crown-img src=crown.png alt="" aria-hidden=true><img class=hero-jacket referrerpolicy=no-referrer alt="" src="'+esc(d.image_url)+'"></div>':'';
  $('hero').innerHTML=art(i,'sky')+'<div class=hero-speech><small>ゼロマルのおすすめ　今週の3本　'+(feature+1)+' / '+list.length+'</small><h1>'+esc(d.title)+'</h1><p>'+esc(d.label)+'　·　'+esc(d.date)+'</p><div><button class="gold" data-id="'+i+'">▶ サンプルを見る</button></div></div>'+jacket+'<button id=prev aria-label="前の作品">←</button><button id=next aria-label="次の作品">→</button><div class=hero-dots>'+dots+'</div>';
  $('hero').insertAdjacentHTML('beforeend','<img class=zero-maru src=zeromaru-found.png alt=ゼロマル loading=eager decoding=async><img class=zero-maru-name-img src=zeromaru-name.png alt=ゼロマル>');
+ positionCover();
  $('next').onclick=function(){feature=(feature+1)%list.length;hero()};
  $('prev').onclick=function(){feature=(feature+list.length-1)%list.length;hero()};
  $('hero').querySelectorAll('[data-dot]').forEach(function(b){b.onclick=function(){feature=+b.dataset.dot;hero()}});
