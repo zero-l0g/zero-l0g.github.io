@@ -6,7 +6,17 @@
     "angle": 38,
     "left": 160,
     "down": 0,
-    "scale": 100
+    "scale": 100,
+    "parts": {
+      "maru": {
+        "hide": false,
+        "show": false,
+        "x": 0,
+        "y": 0,
+        "size": 100,
+        "opacity": 100
+      }
+    }
   },
   "mobile": {
     "x": -3,
@@ -15,11 +25,17 @@
     "angle": 32,
     "left": 0,
     "down": 0,
-    "scale": 100
+    "scale": 100,
+    "parts": {}
   },
   "picks": [
-    "",
-    "",
-    ""
-  ]
+    "1dldss00576",
+    "1noskn00108",
+    "1dldss00582"
+  ],
+  "copy": {
+    "lead": "",
+    "button": ""
+  },
+  "notes": []
 }
