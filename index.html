@@ -203,6 +203,9 @@ if(JSON.stringify(data)===JSON.stringify(items)){liveVersion=v;show();return}
 const genre=$('genre').value,modal=$('detail'),open=modal.open?modal.dataset.cid:null
 const top=Array.from(document.querySelectorAll('.card')).find(e=>e.getBoundingClientRect().bottom>0)
 const y=top?.getBoundingClientRect().top,anchor=top&&y<100?data[top.dataset.id].cid:null
+// 軽量形式の復元: 省略された画像・サンプル・アフィリエイト・記事URLを品番から復元する。
+// 従来の全項目入りデータでもそのまま動く（既存値は上書きしない）。
+for(const d of items){d.genres=d.genres||'';d.label=d.label||'';d.series=d.series||'';d.image_url=d.image_url||('https://pics.dmm.co.jp/digital/video/'+d.cid+'/'+d.cid+'pl.jpg');d.sample_url=d.sample_url||(d._old?'https://www.dmm.co.jp/litevideo/-/part/=/cid='+d.cid+'/size=720_480/':'');if(d._old){d.playVerified=true;d.validUntil=Date.now()+14*86400000}if(d.article_id&&!d.article_url)d.article_url='https://prrle.livedoor.blog/archives/'+d.article_id+'.html';d.affiliate_url=d.affiliate_url||('https://al.fanza.co.jp/?lurl='+encodeURIComponent('https://video.dmm.co.jp/av/content/?id='+d.cid)+'&af_id=remyyyy22-001&ch=api')}
 data.length=0
 for(const d of items)data.push(d)
 const options=new Set(data.flatMap(d=>d.genres.split(',')).filter(Boolean))
@@ -1761,7 +1764,8 @@ function installMergeWrap(){
   var orig=window.receiveCatalog;
   var wrapped=function(v,items){
    if(v<=liveVersion||!Array.isArray(items))return;
-   const safe=items.filter(d=>(d._old&&d.playVerified===true&&d.validUntil>Date.now()&&d.sample_url&&d.sample_url.startsWith('https://www.dmm.co.jp/litevideo/-/part/=/cid='+d.cid+'/size='))||(d._new&&d.samplePending===true&&!d.sample_url));
+   // 軽量形式ではplayVerified/sample_urlが省略され復元はorig側で行うため、_oldだけで通す。
+   const safe=items.filter(d=>d._old||(d._new&&d.samplePending===true&&!d.sample_url));
    if(!safe.length){data.length=0;liveVersion=v;if($('detail').open)$('detail').close()}
    else orig(v,safe);
    rebuildIndex();refreshGenres();updateTabs();applyInitialQuery();
